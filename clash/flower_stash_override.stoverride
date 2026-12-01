@@ -14,11 +14,11 @@ proxy-groups: #!replace
       - DIRECT
 
   - name: AI Proxy
+    # US only: Claude, OpenAI and the risk-control dependencies must never
+    # leave from Hong Kong or straight out, even if the US line is down.
     type: select
     proxies:
       - US
-      - HK
-      - DIRECT
 
   - name: HK
     type: select
