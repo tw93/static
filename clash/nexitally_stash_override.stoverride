@@ -180,8 +180,12 @@ rules: #!replace
   - DOMAIN,anthropic.auth0.com,AI
   - DOMAIN,anthropic-com.ghost.io,AI
   # API ingress ranges: https://platform.claude.com/docs/en/api/ip-addresses
-  - IP-CIDR,160.79.104.0/23,AI,no-resolve
-  - IP-CIDR6,2607:6bc0::/48,AI,no-resolve
+  # Widened to the /21 and /32 blocks that Liaoyigou/SURGE AI.list (CLAUDE0409)
+  # routes, so Anthropic ingress outside the official /23 and /48 keeps the
+  # same exit; IP-ASN covers any prefix the two CIDRs miss.
+  - IP-CIDR,160.79.104.0/21,AI,no-resolve
+  - IP-CIDR6,2607:6bc0::/32,AI,no-resolve
+  - IP-ASN,399358,AI,no-resolve
 
   # === Gemini / Google AI ===
   # Region-locked services stay on the AI group even though the DIP node is
@@ -197,6 +201,9 @@ rules: #!replace
   - DOMAIN,ai.google.dev,AI
   - DOMAIN,notebooklm.google.com,AI
   - DOMAIN-SUFFIX,google-gemini.dev,AI
+  - DOMAIN,cloudcode-pa.googleapis.com,AI
+  - DOMAIN,daily-cloudcode-pa.googleapis.com,AI
+  - DOMAIN,alkalimakersuite-pa.clients6.google.com,AI
 
   # === Google APIs (non-Gemini) ===
   # generativelanguage.googleapis.com above must stay before this suffix rule.
@@ -247,24 +254,30 @@ rules: #!replace
 
   # === AI session / risk-control (must share exit with claude.ai) ===
   - DOMAIN,challenges.cloudflare.com,AI
+  - DOMAIN,www.cloudflare.com,AI
   - DOMAIN-SUFFIX,workos.com,AI
   - DOMAIN-SUFFIX,stripe.com,AI
   - DOMAIN-SUFFIX,sift.com,AI
   - DOMAIN-SUFFIX,siftscience.com,AI
+  - DOMAIN-KEYWORD,sift,AI
 
-  # === AI dependencies (telemetry and widgets, exit does not matter) ===
+  # === AI dependencies (Claude telemetry and widgets, same exit as claude.ai) ===
+  # Mirrors AI.list CLAUDE0409 so the whole Claude session leaves one address.
+  # SDKs every site shares (segment, algolia, statsig, launchdarkly, honeycomb)
+  # stay on Proxies; only Claude's own telemetry follows the AI exit.
   - DOMAIN-SUFFIX,segment.io,Proxies
-  - DOMAIN-SUFFIX,intercom.io,Proxies
-  - DOMAIN-SUFFIX,intercomcdn.com,Proxies
-  - DOMAIN-SUFFIX,sentry.io,Proxies
+  - DOMAIN-SUFFIX,intercom.io,AI
+  - DOMAIN-SUFFIX,intercomcdn.com,AI
+  - DOMAIN-SUFFIX,sentry.io,AI
   - DOMAIN-SUFFIX,algolia.net,Proxies
   - DOMAIN-SUFFIX,statsig.com,Proxies
   - DOMAIN-SUFFIX,launchdarkly.com,Proxies
   - DOMAIN-SUFFIX,honeycomb.io,Proxies
-  - DOMAIN-SUFFIX,datadoghq.com,Proxies
-  - DOMAIN-SUFFIX,browser-intake-us5-datadoghq.com,Proxies
-  - DOMAIN-SUFFIX,statsigapi.net,Proxies
-  - DOMAIN,cdn.usefathom.com,Proxies
+  - DOMAIN-SUFFIX,datadoghq.com,AI
+  - DOMAIN-SUFFIX,browser-intake-us5-datadoghq.com,AI
+  - DOMAIN-SUFFIX,statsigapi.net,AI
+  - DOMAIN,cdn.usefathom.com,AI
+  - DOMAIN-KEYWORD,datadog,AI
 
   # === Domestic consumer direct ===
   - DOMAIN-SUFFIX,alipay.com,DIRECT
@@ -362,6 +375,7 @@ rules: #!replace
   - DOMAIN-SUFFIX,mzstatic.com,DIRECT
   - DOMAIN-SUFFIX,aaplimg.com,DIRECT
   - DOMAIN-SUFFIX,me.com,DIRECT
+  - DOMAIN-SUFFIX,nexitallysafe.com,DIRECT
   - DOMAIN-SUFFIX,appsto.re,DIRECT
 
   # === Force AI/US ===
