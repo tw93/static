@@ -94,8 +94,12 @@ rules: #!replace
   - DOMAIN,anthropic.auth0.com,AI Proxy
   - DOMAIN,anthropic-com.ghost.io,AI Proxy
   # API ingress ranges: https://platform.claude.com/docs/en/api/ip-addresses
-  - IP-CIDR,160.79.104.0/23,AI Proxy,no-resolve
-  - IP-CIDR6,2607:6bc0::/48,AI Proxy,no-resolve
+  # Widened to the /21 and /32 blocks that Liaoyigou/SURGE AI.list (CLAUDE0409)
+  # routes, so Anthropic ingress outside the official /23 and /48 keeps the
+  # same exit; IP-ASN covers any prefix the two CIDRs miss.
+  - IP-CIDR,160.79.104.0/21,AI Proxy,no-resolve
+  - IP-CIDR6,2607:6bc0::/32,AI Proxy,no-resolve
+  - IP-ASN,399358,AI Proxy,no-resolve
 
   # === Gemini / Google AI ===
   # Region-locked services stay on AI Proxy; the Proxy group may point at
@@ -111,6 +115,9 @@ rules: #!replace
   - DOMAIN,ai.google.dev,AI Proxy
   - DOMAIN,notebooklm.google.com,AI Proxy
   - DOMAIN-SUFFIX,google-gemini.dev,AI Proxy
+  - DOMAIN,cloudcode-pa.googleapis.com,AI Proxy
+  - DOMAIN,daily-cloudcode-pa.googleapis.com,AI Proxy
+  - DOMAIN,alkalimakersuite-pa.clients6.google.com,AI Proxy
 
   # === Google APIs (non-Gemini) ===
   # generativelanguage.googleapis.com above must stay before this suffix rule.
@@ -156,24 +163,30 @@ rules: #!replace
 
   # === AI session / risk-control (must share exit with claude.ai) ===
   - DOMAIN,challenges.cloudflare.com,AI Proxy
+  - DOMAIN,www.cloudflare.com,AI Proxy
   - DOMAIN-SUFFIX,workos.com,AI Proxy
   - DOMAIN-SUFFIX,stripe.com,AI Proxy
   - DOMAIN-SUFFIX,sift.com,AI Proxy
   - DOMAIN-SUFFIX,siftscience.com,AI Proxy
+  - DOMAIN-KEYWORD,sift,AI Proxy
 
-  # === AI dependencies (telemetry and widgets, exit does not matter) ===
+  # === AI dependencies (Claude telemetry and widgets, same exit as claude.ai) ===
+  # Mirrors AI.list CLAUDE0409 so the whole Claude session leaves one address.
+  # SDKs every site shares (segment, algolia, statsig, launchdarkly, honeycomb)
+  # stay on Proxy; only Claude's own telemetry follows the AI exit.
   - DOMAIN-SUFFIX,segment.io,Proxy
-  - DOMAIN-SUFFIX,intercom.io,Proxy
-  - DOMAIN-SUFFIX,intercomcdn.com,Proxy
-  - DOMAIN-SUFFIX,sentry.io,Proxy
+  - DOMAIN-SUFFIX,intercom.io,AI Proxy
+  - DOMAIN-SUFFIX,intercomcdn.com,AI Proxy
+  - DOMAIN-SUFFIX,sentry.io,AI Proxy
   - DOMAIN-SUFFIX,algolia.net,Proxy
   - DOMAIN-SUFFIX,statsig.com,Proxy
   - DOMAIN-SUFFIX,launchdarkly.com,Proxy
   - DOMAIN-SUFFIX,honeycomb.io,Proxy
-  - DOMAIN-SUFFIX,datadoghq.com,Proxy
-  - DOMAIN-SUFFIX,browser-intake-us5-datadoghq.com,Proxy
-  - DOMAIN-SUFFIX,statsigapi.net,Proxy
-  - DOMAIN,cdn.usefathom.com,Proxy
+  - DOMAIN-SUFFIX,datadoghq.com,AI Proxy
+  - DOMAIN-SUFFIX,browser-intake-us5-datadoghq.com,AI Proxy
+  - DOMAIN-SUFFIX,statsigapi.net,AI Proxy
+  - DOMAIN,cdn.usefathom.com,AI Proxy
+  - DOMAIN-KEYWORD,datadog,AI Proxy
 
   # === Domestic consumer direct ===
   - DOMAIN-SUFFIX,alipay.com,DIRECT
