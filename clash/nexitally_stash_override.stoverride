@@ -47,6 +47,32 @@ dns:
     "+.163.com": 223.5.5.5
     "+.126.net": 223.5.5.5
     "+.netease.com": 223.5.5.5
+    "+.aliyuncs.com": 223.5.5.5
+    "+.aliimg.com": 223.5.5.5
+    "+.fliggy.com": 223.5.5.5
+    "+.wechat.com": 223.5.5.5
+    "+.wechatlegal.net": 223.5.5.5
+    "+.wechatos.net": 223.5.5.5
+    "+.wechatpay.com": 223.5.5.5
+    "+.weixin.com": 223.5.5.5
+    "+.weixinbridge.com": 223.5.5.5
+    "+.weixinsxy.com": 223.5.5.5
+    "+.servicewechat.com": 223.5.5.5
+    "+.tenpay.com": 223.5.5.5
+    "+.qpic.cn": 223.5.5.5
+    "+.qlogo.cn": 223.5.5.5
+    "+.gtimg.com": 223.5.5.5
+    "+.apple.com": 223.5.5.5
+    "+.mzstatic.com": 223.5.5.5
+    "+.itunes.com": 223.5.5.5
+    "+.icloud.com": 223.5.5.5
+    "+.icloud-content.com": 223.5.5.5
+    "+.cdn-apple.com": 223.5.5.5
+    "+.aaplimg.com": 223.5.5.5
+    "+.apple-dns.net": 223.5.5.5
+    "+.apple-mapkit.com": 223.5.5.5
+    "+.me.com": 223.5.5.5
+    "+.appsto.re": 223.5.5.5
     "+.cn": 223.5.5.5
 
 proxy-groups: #!replace
@@ -141,12 +167,9 @@ rules: #!replace
   - PROCESS-NAME,bird,DIRECT
   - PROCESS-NAME,cloudd,DIRECT
   - DOMAIN-SUFFIX,qoder.sh,DIRECT
-  # Apple code-signing RFC3161 timestamp server stays DIRECT. Routing it through
-  # the proxy group broke release signing on 2026-09-25: through Stash's HTTP
-  # port the group path failed 17 of 30 requests while apple.com DIRECT paths
-  # passed 30 of 30 (ocsp) and 25 of 30 (www), and `codesign --timestamp`
-  # reported "The timestamp service is not available" on three builds.
-  - DOMAIN,timestamp.apple.com,DIRECT
+  # Apple code-signing RFC3161 timestamp server routed through Proxies
+  # (2026-12-02: DIRECT lost ~33% of RFC3161 replies and broke codesign --timestamp).
+  - DOMAIN,timestamp.apple.com,Proxies
 
   # === Reddit ===
   - DOMAIN-SUFFIX,reddit.com,AI
@@ -356,6 +379,8 @@ rules: #!replace
   # === Apple / Apple Music direct ===
   # App Store Connect 直连东京 Akamai 时 TLS 握手 0.4 到 29 秒不等，单独走代理
   - DOMAIN,appstoreconnect.apple.com,Proxies
+  # CloudKit 无国内边缘节点（直连东京易触发公证 stapler validate 超时），单独走代理
+  - DOMAIN,api.apple-cloudkit.com,Proxies
   - DOMAIN-SUFFIX,apple.com,DIRECT
   - DOMAIN-SUFFIX,apple.com.cn,DIRECT
   - DOMAIN-SUFFIX,apple-relay.akamaized.net,DIRECT
